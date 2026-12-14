@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nation · The Changing Role of Flight</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101514;color:#f4efe3;font:16px/1.6 Georgia,serif}main{width:min(1120px,calc(100% - 32px));margin:auto;padding:24px 0 66px}a{color:inherit}header,nav,.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #5b6055;padding-bottom:14px}header,nav,.tag,.wing,dt,figcaption{font:700 .76rem/1.5 system-ui;letter-spacing:.12em;text-transform:uppercase}.tag{color:#cdbc91}h1{font-size:clamp(2.7rem,7vw,6rem);line-height:.95;margin:32px 0 16px}h2{font-size:clamp(1.8rem,4vw,3.5rem);line-height:1.1;margin:6px 0}button{font:inherit;color:inherit;background:#202824;border:1px solid #777b6b;padding:8px 14px;cursor:pointer}button[aria-pressed=true]{background:#d9c89f;color:#181c18}button:disabled{opacity:.4;cursor:default}button:focus-visible,a:focus-visible,.stage:focus-visible{outline:2px solid #bf914b;outline-offset:4px}nav{margin:28px 0 12px}.years{display:flex;gap:6px;flex-wrap:wrap}.stage{height:clamp(340px,47vw,505px);position:relative;overflow:hidden;background:#242e29;border:1px solid #777b6b;isolation:isolate}.scene{position:absolute;inset:0;background-position:center;background-size:cover}.scene:after{content:"";position:absolute;inset:0;background:linear-gradient(#0a110bc9,transparent 65%,#0a110bb8)}.stage-copy{position:absolute;inset:22px 24px auto;min-width:0}.aircraft{position:absolute;left:50%;bottom:14%;width:68%;height:45%;transform:translateX(-50%);background:#d8d0b7;clip-path:polygon(var(--shape));filter:drop-shadow(0 6px 6px #000)}.wing{position:absolute;bottom:7%;background:#141916e8;padding:6px 10px}.left{left:4%}.right{right:4%}.report{background:#e9e4d6;color:#242820;padding:clamp(20px,4vw,48px);display:grid;grid-template-columns:1.15fr 1fr;gap:28px}.report .tag{color:#655839}.report p{max-width:60ch}.report figure{margin:0;border:1px solid #aaa592;padding:10px}.report figure .profile{display:grid;place-items:center;background:repeating-linear-gradient(0deg,transparent 0 19px,#7772 19px 20px),#dcd8c7;height:150px}.profile div{width:76%;height:70%;background:#343d33;clip-path:polygon(var(--shape))}figcaption{padding-top:8px}dl{margin:16px 0;display:grid;grid-template-columns:auto 1fr;gap:5px 15px}dd{margin:0}.source{font-size:.88rem}@media(max-width:640px){.report{grid-template-columns:1fr}.wing{font-size:.65rem}.aircraft{width:82%}}
+.exhibit{background:#f1ede3;color:#252b25;overflow:hidden;border-radius:12px}
+.stage{border:0;color:#f4efe3}
+.scene{mask-image:linear-gradient(#000 56%,transparent 100%)}
+.stage{background:#f1ede3}
+.aircraft{bottom:9%;height:56%;width:83%;background:#c9c5b9;filter:none}
+.wing{bottom:18%;background:#d8d3c5;color:#252b25;letter-spacing:.06em}
+.left{left:13%}.right{right:13%}
+.report{display:block;background:none;padding:0 clamp(14px,5vw,64px) 40px;text-align:center}
+.report p{margin:14px auto;max-width:66ch}
+.report figure{border:0;padding:0;margin:24px 0}
+.report .drawing{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:repeat(2,minmax(75px,auto));align-items:center}
+.report figure .profile{grid-area:1/2/3/3;background:none;height:180px}
+.callout{text-align:left;font:clamp(.8rem,1.7vw,1rem)/1.35 system-ui;position:relative}
+.callout strong{display:block;margin-bottom:4px}
+.callout:nth-of-type(odd){padding-right:clamp(14px,4vw,44px)}
+.callout:nth-of-type(even){padding-left:clamp(14px,4vw,44px)}
+.callout::after{content:"";position:absolute;width:clamp(10px,4vw,40px);top:50%;border-top:1px solid #797b6c}
+.callout:nth-of-type(odd)::after{right:0;transform:rotate(14deg)}
+.callout:nth-of-type(even)::after{left:0;transform:rotate(-14deg)}
+.exhibit .source{display:block}
+@media(max-width:540px){.report figure .profile{height:105px}.wing{bottom:18%;padding:4px}.left{left:5%}.right{right:5%}}
+body{background:#f1ede3;color:#252b25}
+header{border-color:#a5a091}
+header .tag{color:#655839}
+nav{margin:14px 0 0;display:grid;grid-template-columns:1fr minmax(94px,220px) 1fr;justify-items:center;align-items:center;gap:4px}
+nav>button{background:transparent;border-color:#a5a091;color:#343b32;padding:6px 8px;letter-spacing:0}
+.exhibit{position:relative}
+.exhibit::before{content:'';position:absolute;top:0;left:50%;height:64px;border-left:1px solid #dcd3bb;z-index:1;pointer-events:none}
+.stage-copy{inset:18px 16px auto;text-align:center;z-index:2}
+.stage-copy #era{font:700 clamp(3rem,9vw,6.5rem)/1 Georgia,serif;letter-spacing:.02em;color:#fff5df;text-shadow:0 2px 12px #0a100c}
+.stage-copy h2{font-size:clamp(1.3rem,3.1vw,2.5rem);margin:7px 0;text-shadow:0 2px 10px #0a100c}
+.exhibit::before{content:none}
+.exhibit>nav{position:relative;margin:0 0 20px}
+.exhibit>nav::before{content:'';position:absolute;bottom:100%;height:clamp(30px,5vw,56px);left:50%;border-left:1px solid #4d5148;pointer-events:none}
+.stage nav{position:absolute;inset:0;margin:0;z-index:0;grid-template-columns:1fr 1fr;align-items:end;padding:0 14px 12px;pointer-events:none}
+.stage nav>button{pointer-events:auto;color:#252b25;background:#f1ede3dc;justify-self:start}
+.stage nav>button:last-child{justify-self:end}
+.stage .aircraft,.stage .wing{z-index:1;pointer-events:none}
+body,.exhibit,.stage{background:#fff}
+.stage-copy #era,.stage-copy h2{color:#fff}
+.stage nav>button{background:#ffffffe5}
+.report h3{font-size:clamp(1.3rem,3vw,1.9rem);line-height:1.15;margin:0 0 12px}
+.report-section{max-width:66ch;margin:26px auto 0;text-align:left;border-top:1px solid #dbdbd7;padding:18px 0 0}
+.report-section p{margin:0 0 12px}
+.report .source{display:inline-block;margin-top:4px}
+.exhibit{overflow:visible}
+.stage{height:clamp(420px,55vw,620px);border-radius:12px}
+.scene{mask-image:none}
+.stage .aircraft{bottom:18%}
+.stage .wing{bottom:24%}
+.stage nav{padding-bottom:76px}
+.stage nav::before{content:'';position:absolute;top:0;bottom:0;left:50%;border-left:3px solid #fffd;transform:translateX(-50%);pointer-events:none}
+.report{position:relative;z-index:3;width:calc(100% - clamp(20px,8vw,100px));margin:-55px auto 0;padding:clamp(20px,5vw,52px);background:#fff;border:1px solid #e5e5e2;border-radius:18px;box-shadow:0 14px 38px #10151423}
+.report-section{margin-top:30px}
+.stage .scene{
+  filter:saturate(.55);
+  mask-image:linear-gradient(to bottom,#000 0%,#000 60%,#000b 79%,transparent 100%);
+}
+.stage .scene::after{
+  background:linear-gradient(to bottom,#262b2dbf 0%,#58636d22 34%,var(--sky-tint,#759bbd88) 82%,#b5cbe1ad 100%);
+}
+.stage .aircraft{
+  bottom:-24px;
+  width:calc(100% - clamp(20px,8vw,100px));
+  height:clamp(158px,24vw,230px);
+  background:linear-gradient(#c9c5b9 0%,#dfdfd8 78%,#fff 100%);
+}
+.stage .wing{bottom:clamp(49px,7vw,70px);background:#e4e4de}
+.stage nav{padding-bottom:85px}
+.report{
+  margin-top:-54px;
+  background:linear-gradient(to bottom,#ffffffd1 0,#fff 112px);
+  border-top-color:#ffffff80;
+  border-radius:16px;
+}
+.exhibit{background:var(--era-background,#b8cbdc);padding-bottom:28px}
+.stage .scene{filter:none;mask-image:none}
+.stage .scene::after{background:linear-gradient(#12171999,transparent 52%)}
+.stage .aircraft{width:min(96%,1000px);height:auto;aspect-ratio:2.75;bottom:54px;transform:translate(-50%,45%);background:#cdcac1}
+.stage .wing{bottom:68px}
+.stage{overflow:visible}
+.stage .scene{bottom:-72px;border-radius:12px 12px 0 0;overflow:hidden}
+.report{background:linear-gradient(to bottom,#ffffff99 0%,#fffffff0 90px,#fff 120px)}
+.stage .scene-outgoing{pointer-events:none}
+.stage .aircraft{mask-image:linear-gradient(#000 0 62%,#000b 73%,transparent 92%)}
+.report{background:linear-gradient(to bottom,#ffffffa6 0%,#fff 62px)}
+.stage .scene{mask-image:linear-gradient(to bottom,#000 0%,#000 calc(100% - 118px),transparent 100%)}
+.stage .scene{mask-image:linear-gradient(to bottom,#000 0%,#000 calc(100% - 72px),transparent 100%)}
+.report{
+  background:rgba(255,255,255,.94);
+  border:0;
+  box-shadow:0 24px 28px -26px #10151435;
+}
+</style>
+</head>
+<body>
+<main>
+<header><a href="wright-flight.html?layer=3">← Back to Flight Console</a><span class="tag">03 / Flight &amp; the Nation</span></header>
+
+
+<div class="exhibit"><section class="stage" id="stage" tabindex="0" aria-label="Aircraft display. Scroll or use the up and down arrow keys to change era.">
+<div class="scene" aria-hidden="true"></div>
+<div class="stage-copy" aria-live="polite"><div class="tag" id="era"></div><h2 id="title"></h2></div>
+<nav aria-label="Timeline"><button id="prev" aria-label="Previous era">↑ Earlier</button><button id="next" aria-label="Next era">↓ Later</button></nav>
+<div class="aircraft" aria-hidden="true"></div>
+</section>
+
+<article class="report">
+<div><div class="tag">Era &amp; mission</div><h2 id="heading"></h2><p id="story"></p></div>
+<figure><h3>Aircraft design</h3><div class="drawing">
+<div class="profile" aria-hidden="true"><div></div></div>
+<aside class="callout"></aside><aside class="callout"></aside>
+<aside class="callout"></aside><aside class="callout"></aside>
+</div><figcaption id="model"></figcaption><p id="role"></p></figure><section class="report-section"><h3>What the design made possible</h3><p id="tradeoffs"></p></section>
+<section class="report-section"><h3>Limits and costs</h3><p id="limits"></p></section>
+<section class="report-section"><h3>The aircraft at work</h3><p id="mission"></p></section>
+<section class="report-section"><h3>Historical influence</h3><p id="influence"></p><a class="source" id="source">Read the historical source ↗</a></section>
+</article></div>
+</main>
+<script>
+const biplane='47% 2%,53% 2%,56% 22%,98% 22%,100% 36%,56% 36%,57% 54%,96% 54%,96% 65%,57% 65%,56% 83%,69% 91%,69% 97%,31% 97%,31% 91%,44% 83%,43% 65%,4% 65%,4% 54%,43% 54%,44% 36%,0 36%,2% 22%,44% 22%';
+const bomber='47% 0,53% 0,56% 26%,97% 46%,100% 60%,58% 49%,55% 78%,71% 91%,70% 98%,50% 93%,30% 98%,29% 91%,45% 78%,42% 49%,0 60%,3% 46%,44% 26%';
+const rocket='50% 0,54% 14%,57% 40%,91% 57%,91% 71%,57% 61%,55% 79%,68% 90%,68% 98%,50% 92%,32% 98%,32% 90%,45% 79%,43% 61%,9% 71%,9% 57%,43% 40%,46% 14%';
+const entries=[
+ {year:'1944',title:'Escort across Europe',model:'P-51D Mustang · simplified silhouette',role:'Long-range fighter escort',shape:'48% 0,52% 0,56% 28%,96% 44%,100% 55%,58% 52%,54% 78%,73% 91%,71% 98%,50% 91%,29% 98%,27% 91%,46% 78%,42% 52%,0 55%,4% 44%,44% 28%',heading:'How far could an escort fly?',story:'In 1944, U.S. bomber formations operating deep over Europe needed fighter protection along more of the route. The P-51D became a principal long-range escort.',source:'https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196263/AFmuseum/north-american-p-51d-mustang/'},
+ {year:'1948',title:'An airlift sustains Berlin',model:'C-54 Skymaster · simplified silhouette',role:'Heavy cargo airlift',shape:'47% 0,53% 0,58% 12%,59% 35%,98% 53%,100% 63%,59% 57%,56% 82%,74% 91%,74% 98%,50% 94%,26% 98%,26% 91%,44% 82%,41% 57%,0 63%,2% 53%,41% 35%,42% 12%',heading:'From air power to air supply',story:'During the Berlin Blockade, the Allies used cargo aircraft to supply West Berlin. The C-54 became a mainstay of the airlift, carrying essentials such as coal.',source:'https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/197655/coal-berlins-key-to-survival/'},
+ {year:'1942',title:'War reaches farther',model:'B-17 Flying Fortress · simplified silhouette',role:'Long-range bombing',shape:bomber,heading:'The consequences of reach',story:'Four-engine aircraft such as the B-17 extended the reach of bombing campaigns. That reach depended on factories, crews, and airfields. It also brought destruction to cities and put civilians at risk far beyond the front lines.',source:'https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/195966/boeing-b-17f-memphis-belle/'},
+ {year:'1947',title:'Beyond the sound barrier',model:'Bell X-1 · simplified silhouette',role:'High-speed flight research',shape:rocket,heading:'From wartime aviation to research',story:'The Bell X-1 research program brought military pilots and civilian engineers together. Its 1947 supersonic flight showed how national investment in aviation could support experimental research as well as military operations.',source:'https://www.nasa.gov/aeronautics/first-generation-x-1/'}
+];
+const analyses=[
+  [['Bubble canopy','A broad field of view helped the pilot see around the aircraft.'],['Single engine','One piston engine drove the nose propeller.'],['Wings','The low wing kept the layout compact.'],['External fuel tanks','Detachable tanks extended escort range.']],
+  [['Cargo cabin','The fuselage could carry bulky supplies.'],['Four engines','Four piston engines powered the loaded transport.'],['Cockpit','Crews flew repeated scheduled trips.'],['Landing gear','Wheels supported loading and unloading on the ground.']],
+  [['Broad wings','The wings carried four engines and supported a heavy airframe.'],['Crew stations','The enclosed fuselage housed a large crew with separate duties.'],['Engine nacelles','The engines were housed along the wings.'],['Tail assembly','The tail stabilized the aircraft in flight.']],
+  [['Thin wings','The wings were designed for research near the speed of sound.'],['Bullet-shaped fuselage','The streamlined body reduced aerodynamic drag.'],['Rocket propulsion','A rocket motor powered the aircraft during test runs.'],['Tail surfaces','Pilots and engineers studied control as speed increased.']]
+];
+const interpretation=[
+    {tradeoffs:'External fuel tanks extended the distance a Mustang could accompany bomber formations. The bubble canopy gave the pilot a wider view.',influence:'The Mustang helped extend fighter protection deeper into Europe, illustrating how the range of one aircraft could change the role of an entire formation.'},
+  {tradeoffs:'The C-54 carried more cargo per flight than the C-47 it increasingly replaced. Its roomy cabin and four engines suited the heavy, repeated lift the operation demanded.',influence:'The airlift demonstrated that transport aviation could sustain a large civilian population during a blockade. The decisive measure was supplies delivered over time.'},
+  {
+    tradeoffs:'Four engines gave the B-17F the power to carry a crew and a heavy load. Turbo-superchargers helped the engines keep producing power in thinner air. That combination supported the demands of long-range flight at altitude.',
+    influence:'Aircraft such as the B-17F made sustained long-range bombing possible on an industrial scale. They tied factories and airfields to operations across borders, and put cities and civilians far from the front lines within reach of bombing campaigns.'
+  },
+  {
+    tradeoffs:'The X-1 paired a streamlined fuselage and thin wings with a rocket engine that could accelerate it through the speed of sound. A B-29 carried it to altitude so the X-1 could save its propellant for the test run. This let the team concentrate the powered part of the flight on the speeds it wanted to study.',
+    influence:'The 1947 flight demonstrated that a piloted aircraft could exceed the speed of sound. The wider X-1 program collected data on stability and control that helped engineers understand how aircraft behave near and above Mach 1.'
+  }
+];
+const operations=[
+    ['External fuel increased range, but tanks added weight and drag while fitted. Escort endurance still depended on weather, fuel, and the return leg.', 'The Mustang operated as part of a formation whose aircraft had different jobs. Its reach mattered because it could stay with bombers across more of the route.'],
+  ['Each flight depended on maintained aircraft, ground crews, and usable runways. Even a larger payload could not compensate indefinitely for interruptions to the schedule.', 'Crews loaded cargo, flew into Berlin, unloaded, and returned for another trip. Schedules, maintenance, and turnaround mattered as much as any single aircraft.'],
+  ['Four engines, a large crew, and repeated sorties meant more maintenance, fuel, spare parts, and training.', 'A flight depended on people well beyond the crew on board. Ground teams kept the engines and airframe serviceable, and airfields supported the flow of aircraft and supplies.'],
+  ['The rocket delivered a short powered run. The aircraft depended on a carrier and specialist teams for each test.', 'A B-29 lifted the X-1 to altitude. After release, the test pilot flew the planned run while instruments recorded how the aircraft responded as it approached and passed the speed of sound.']
+];
+const chronology=[2,0,3,1];
+for(const collection of [entries,analyses,interpretation,operations]){
+  const ordered=chronology.map(i=>collection[i]);
+  collection.splice(0,collection.length,...ordered);
+}
+const callouts=[...document.querySelectorAll('.callout')];
+const stage=document.querySelector('#stage');
+const scene=stage.querySelector('.scene');
+const aircraft=stage.querySelector('.aircraft');
+const report=stage.parentElement.querySelector('.report');
+const sceneDuration=850;
+const previous=document.querySelector('#prev'),next=document.querySelector('#next');
+let index=null, wheelAt=-Infinity, transition, reportTransition;
+function show(i){
+  const entry=entries[i];
+  if(!entry)return;
+
+  const direction=index===null?0:Math.sign(i-index);
+  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  index=i;
+  document.querySelector('#tradeoffs').textContent=interpretation[i].tradeoffs;
+  document.querySelector('#limits').textContent=operations[i][0];
+  document.querySelector('#mission').textContent=operations[i][1];
+  document.querySelector('#influence').textContent=interpretation[i].influence;
+  callouts.forEach((label,j)=>{
+    const [part,detail]=analyses[i][j];
+    const title=document.createElement('strong');
+    title.textContent=part;
+    label.replaceChildren(title,document.createTextNode(detail));
+  });
+  for(const key of ['title','heading','story','model','role'])document.getElementById(key).textContent=entry[key];
+  document.querySelector('#era').textContent=entry.year;
+  document.querySelector('#source').href=entry.source;
+  document.querySelector('main').style.setProperty('--shape',entry.shape);
+  const nextImage='url("nation-aerial.png")';
+  if(direction&&!reduceMotion&&scene.style.backgroundImage&&scene.style.backgroundImage!==nextImage){
+    stage.querySelector('.scene-outgoing')?.remove();
+    const outgoing=scene.cloneNode(false);
+    outgoing.classList.add('scene-outgoing');
+    scene.after(outgoing);
+    outgoing.animate([{opacity:1},{opacity:0}],{duration:sceneDuration,easing:'ease-in-out'}).onfinish=()=>outgoing.remove();
+  }
+  scene.style.backgroundImage=nextImage;
+  stage.parentElement.style.setProperty('--era-background',['#dedfe1','#cdd5dd','#b8cbdc','#a4c1da'][i]);
+  previous.disabled=i===0;
+  next.disabled=i===entries.length-1;
+  transition?.cancel();
+  reportTransition?.cancel();
+  if(direction&&!reduceMotion){
+    transition=aircraft.animate([
+      {translate:'0 '+(direction<0?-95:118)+'px',opacity:0,filter:'blur(4px)'},
+      {translate:'0 0',opacity:1,filter:'none'}
+    ],{duration:direction<0?650:740,easing:direction<0?'ease-out':'cubic-bezier(.18,.72,.26,1)'});
+    reportTransition=report.animate([
+      {clipPath:'inset(0 0 100% 0 round 16px)'},
+      {clipPath:'inset(0 round 16px)'}
+    ],{delay:460,duration:760,easing:'cubic-bezier(.4,0,.2,1)',fill:'backwards'});
+  }
+}
+previous.onclick=()=>show(index-1);
+next.onclick=()=>show(index+1);
+stage.addEventListener('wheel',event=>{
+  if(event.ctrlKey||!event.deltaY)return;
+  event.preventDefault();
+  const target=index+Math.sign(event.deltaY);
+  if(!entries[target])return;
+  if(performance.now()-wheelAt<sceneDuration)return;
+  wheelAt=performance.now();
+  show(target);
+},{passive:false});
+stage.addEventListener('keydown',event=>{
+  if(!['ArrowUp','ArrowDown'].includes(event.key))return;
+  event.preventDefault();
+  show(index+(event.key==='ArrowUp'?-1:1));
+});
+show(0);
+</script>
+</body>
+</html>

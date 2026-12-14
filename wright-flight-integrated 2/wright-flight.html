@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Humanity 1903 · Flight Console</title>
+  <style>
+    :root{--ink:#11100f;--paper:#f8f7f3;--dot:#dfe4e8;--purple:#7745ff;--gold:#c98d48}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100svh;background:#0a1015;color:#f4f2ec;font-family:Inter,"Noto Sans SC","Microsoft YaHei",sans-serif}
+    main{width:min(1440px,calc(100% - 32px));margin:0 auto;padding:24px 0}
+    .note{font-size:.78rem;color:#aab8bc;letter-spacing:.15em;text-transform:uppercase;margin:0 0 18px}
+    .title{display:none}
+    .console{position:relative;min-height:calc(100svh - 85px);border:1px solid #ffffff30;border-radius:8px;background:#111;color:white;box-shadow:0 20px 60px #0008;overflow:hidden;padding:clamp(28px,5vw,64px);display:grid;grid-template-rows:auto 1fr auto;isolation:isolate}
+    .console .backdrop{position:absolute;inset:-18px;z-index:-2;background-position:center;background-size:cover;filter:blur(2px);transition:background-image .45s ease;will-change:filter,transform}
+    .console:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at center,rgba(4,9,12,.22) 15%,rgba(4,9,12,.45) 62%,rgba(4,9,12,.82) 100%)}
+    .console:after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:1;background:radial-gradient(ellipse at center,transparent 30%,rgba(5,9,12,.24) 70%,rgba(5,9,12,.58) 100%);backdrop-filter:blur(6px);-webkit-mask-image:radial-gradient(ellipse at center,transparent 30%,#000 95%);mask-image:radial-gradient(ellipse at center,transparent 30%,#000 95%)}
+    .console .backdrop.fit-frame{background-size:cover;background-position:center 72%;background-repeat:no-repeat;background-color:#10171b;inset:0;filter:blur(.5px)}
+    .console:has(.fit-frame):before{background:linear-gradient(180deg,rgba(5,10,14,.56) 0%,rgba(5,10,14,.28) 36%,rgba(5,10,14,.3) 64%,rgba(5,10,14,.78) 100%)}
+    .console:has(.fit-frame):after{backdrop-filter:none;background:radial-gradient(ellipse at center,rgba(5,9,12,.14) 20%,rgba(5,9,12,.44) 85%);-webkit-mask-image:none;mask-image:none}
+    .annotation{max-width:250px;line-height:1.5;font-size:.78rem;letter-spacing:.16em;color:#cddbdc}
+    .year-cluster{text-align:center;align-self:center;margin-top:-50px}
+    .year-label{color:#d3dfdc;letter-spacing:.2em;font-size:.75rem;line-height:1.55;min-height:2.5rem}
+    .year{position:relative;display:inline-block;font-family:Georgia,serif;font-weight:400;font-size:clamp(7rem,17vw,14rem);line-height:.8;text-shadow:0 8px 40px #0008;letter-spacing:-.06em;cursor:pointer}
+    .year:before{content:attr(data-projection);position:absolute;left:50%;top:62%;transform:translate(-50%,-50%) skewX(-12deg);color:#fff;opacity:.23;font:italic 800 .52em Inter,sans-serif;letter-spacing:-.04em;white-space:nowrap;z-index:-1}
+    .phrase{margin:23px 0 0;font-size:clamp(1.05rem,2vw,1.42rem);font-weight:400;letter-spacing:.12em;text-shadow:0 2px 14px #000}
+    .console-footer{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:24px;border-top:1px solid #ffffff55;padding-top:24px}
+    .wish{font-size:.9rem;color:#c1d0d0;letter-spacing:.12em;line-height:1.4}
+    .wish b{display:block;font-weight:500;font-size:1.4rem;color:white;margin-top:8px}
+    .flight-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+    .flight-button{min-width:225px;padding:23px 26px;background:#e3c49a;border:0;border-radius:3px;color:#142026;font-size:1.05rem;font-weight:700;letter-spacing:.15em;cursor:pointer;transition:.2s ease}
+    .flight-button:hover{background:white;color:#142026;transform:translateY(-3px)}
+    .sim-button{min-width:205px;padding:23px 22px;border:1px solid #e3c49a;border-radius:3px;background:rgba(16,26,32,.86);color:#e3c49a;font-size:1rem;font-weight:700;letter-spacing:.13em;cursor:pointer;transition:.2s ease}
+    .sim-button:hover{background:#e3c49a;color:#142026;transform:translateY(-3px)}
+    .height{justify-self:end;min-width:260px;color:#dbe5e5}
+    .height output{font-size:1.45rem}
+    .height small{display:block;max-width:220px;margin-top:7px;line-height:1.4;color:#b6c7c9}
+    .alt-controls{display:flex;gap:8px;margin-top:12px}
+    .alt-controls button{border:1px solid #ffffff80;background:#101a20aa;color:#fff;padding:10px 18px;cursor:pointer}
+    .alt-controls button:hover:not(:disabled){background:#e3c49a;color:#142026}
+    .alt-controls button:disabled{opacity:.35;cursor:default}
+    .sound-toggle{position:absolute;top:28px;right:32px;border:1px solid #ffffff80;background:#101a20aa;color:white;padding:10px 14px;cursor:pointer;z-index:2}
+    .sound-toggle:hover{background:#e3c49a;color:#142026}
+    .sound-panel{position:absolute;right:32px;top:76px;z-index:3;width:240px;padding:18px;background:#101a20ed;border:1px solid #ffffff66;box-shadow:0 10px 30px #0008;color:#fff}
+    .sound-panel[hidden]{display:none}
+    .sound-panel label{display:flex;justify-content:space-between;font-size:.8rem;letter-spacing:.08em}
+    .sound-panel input{width:100%;accent-color:#e3c49a;margin:18px 0}
+    .sound-panel button{background:transparent;border:1px solid #ffffff88;color:white;padding:8px 12px;cursor:pointer}
+    .sound-panel p{font-size:.75rem;color:#d5dedc;margin:12px 0 0}
+    .timer{position:fixed;right:clamp(18px,4vw,80px);bottom:clamp(18px,4vw,60px);width:188px;padding:15px;background:#fff;color:#11100f;box-shadow:0 12px 35px #0002;border:1px solid #e6e6e6;display:none;z-index:10}
+    .timer.open{display:block}
+    .timer small{color:#777;font-size:.58rem;font-weight:700;letter-spacing:.08em}
+    .timer-display{display:flex;justify-content:center;gap:5px;align-items:center;margin:13px 0;font-size:2.2rem;font-weight:600}
+    .timer-display span{background:#f2eaff;color:#6426ef;padding:5px 7px}
+    .dial{width:118px;height:118px;margin:0 auto;border-radius:50%;background:conic-gradient(var(--purple) calc(var(--progress)*1turn),#ededed 0);display:grid;place-items:center}
+    .dial:before{content:"";width:88px;height:88px;background:#fff;border-radius:50%}
+    .dial p{position:absolute;font-size:.8rem}
+    .timer button{background:transparent;border:0;color:var(--purple);font-size:.63rem;font-weight:700;float:right;margin-top:12px;cursor:pointer}
+    .timer button:first-of-type{float:left;color:#666}
+    .flight-status{position:fixed;inset:0;background:rgba(10,11,15,.72);display:none;place-items:center;padding:24px;z-index:15}
+    .flight-status.show{display:grid}
+    .status-card{width:min(460px,100%);padding:46px;background:#12100e;color:#fff;text-align:center;box-shadow:0 30px 70px #0008}
+    .status-card .eyebrow{font-size:.7rem;color:var(--gold);letter-spacing:.18em}
+    .status-card h2{font-family:Georgia,"Noto Serif SC",serif;font-size:3.7rem;margin:.32em 0}
+    .status-card p{color:#c6c0b9;line-height:1.7}
+    .status-card button{margin-top:18px;padding:12px 20px;border:1px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer}
+
+    /* Full-Viewport 3D WebGL Wright Flyer Cockpit Simulator */
+    .sim-overlay{position:fixed;inset:0;z-index:30;background:#0a0f14;overflow:hidden}
+    .sim-overlay[hidden]{display:none}
+    #sim-stage{position:absolute;inset:0;width:100%;height:100%}
+    #sim-stage canvas{display:block;width:100%;height:100%}
+    .sim-top{position:absolute;top:16px;right:20px;display:flex;gap:10px;align-items:center;z-index:2}
+    .sim-status-pill{background:rgba(12,16,20,.58);backdrop-filter:blur(6px);padding:8px 13px;font-size:.72rem;letter-spacing:.12em;color:#e3c49a;border:1px solid rgba(255,255,255,.18)}
+    .sim-status-pill.alert{background:rgba(92,24,18,.78);color:#ffd2c9;border-color:#ff7b6b}
+    .sim-status-pill.ok{background:rgba(18,58,36,.78);color:#b7f7d0;border-color:#57c985}
+    .sim-exit{background:rgba(12,16,20,.65);border:1px solid rgba(255,255,255,.35);color:#fff;padding:8px 13px;font-size:.72rem;letter-spacing:.12em;cursor:pointer}
+    .sim-exit:hover{background:#fff;color:#111}
+
+    /* Minimal translucent left-side radio/event feed (like flight-sim HUD) */
+    .sim-feed{position:absolute;left:22px;top:46%;transform:translateY(-50%);width:min(390px,calc(100% - 44px));display:grid;gap:8px;pointer-events:none;z-index:2}
+    .sim-log{background:rgba(15,20,24,.64);backdrop-filter:blur(6px);padding:12px 16px;color:#f5f5f3;font-size:1rem;line-height:1.4;text-shadow:0 1px 2px #000}
+    .sim-log.issue{background:rgba(76,20,16,.76);border-left:4px solid #ff7b6b}
+    .sim-log.resolved{background:rgba(18,54,32,.72);border-left:4px solid #57c985}
+    .sim-log small{display:block;font-size:.74rem;letter-spacing:.08em;opacity:.82;margin-bottom:4px}
+
+    /* Minimal bottom-left telemetry chip (matching 258° style) */
+    .sim-corner-hud{position:absolute;left:18px;bottom:18px;display:flex;gap:8px;align-items:center;z-index:2;pointer-events:none}
+    .hud-chip{background:rgba(15,20,24,.56);backdrop-filter:blur(4px);padding:8px 12px;display:flex;align-items:baseline;gap:7px}
+    .hud-chip span{font-size:.64rem;letter-spacing:.12em;color:#c2ccd0}
+    .hud-chip strong{font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums;color:#fff}
+    .hud-chip.warn strong{color:#ff8f7a}
+
+    /* Minimal bottom-right interactive flight controls */
+    .sim-controls{position:absolute;right:18px;bottom:18px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:min(720px,calc(100% - 36px));z-index:2}
+    .sim-pad{background:rgba(15,20,24,.56);backdrop-filter:blur(4px);padding:5px;display:flex;gap:5px;align-items:center}
+    .sim-btn{border:1px solid rgba(255,255,255,.26);background:rgba(24,31,37,.72);color:#f3efe6;padding:8px 11px;font-size:.72rem;letter-spacing:.06em;cursor:pointer;transition:.15s ease}
+    .sim-btn:hover:not(:disabled){background:#e3c49a;color:#141d22;border-color:#e3c49a}
+    .sim-btn:disabled{opacity:.4;cursor:default}
+    .sim-btn.active{background:#3e8e62;border-color:#6de09d;color:#fff}
+    .sim-btn.needed{border-color:#ff7b6b;background:rgba(110,30,22,.82);animation:pulse-alert 1s infinite}
+    @keyframes pulse-alert{0%,100%{box-shadow:0 0 0 0 rgba(255,123,107,.5)}50%{box-shadow:0 0 0 4px rgba(255,123,107,.15)}}
+
+    .sim-debrief{position:absolute;left:50%;top:22%;transform:translateX(-50%);width:min(480px,calc(100% - 40px));background:rgba(12,16,20,.86);backdrop-filter:blur(8px);border:1px solid rgba(227,196,154,.45);padding:24px 26px;text-align:center;z-index:4;box-shadow:0 24px 70px #000b}
+    .sim-debrief[hidden]{display:none}
+    .sim-debrief .eyebrow{font-size:.68rem;letter-spacing:.18em;color:#e3c49a;text-transform:uppercase}
+    .sim-debrief h3{margin:8px 0 10px;font-family:Georgia,serif;font-weight:400;font-size:1.9rem}
+    .sim-debrief p{margin:0 0 18px;color:#cfd6d8;font-size:.88rem;line-height:1.55}
+    .sim-debrief-actions{display:flex;justify-content:center;gap:10px}
+
+    @media(max-width:820px){
+      .console{min-height:760px;padding:28px 22px}
+      .year-cluster{margin-top:30px}
+      .year{font-size:6rem}
+      .console-footer{grid-template-columns:1fr;align-items:start;gap:18px}
+      .height{justify-self:start}
+      .flight-actions{width:100%;order:-1}
+      .flight-button,.sim-button{width:100%}
+      .timer{display:none!important}
+      .sim-feed{top:64px;transform:none}
+      .sim-corner-hud{bottom:108px}
+      .sim-controls{left:18px;right:18px;justify-content:flex-start}
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="note">Choose your starting point, adjust your altitude, and begin your flight.</p>
+    <h1 class="title">Flight Console</h1>
+    <section class="console" data-scene="dawn" aria-label="Flight console">
+      <div class="backdrop" aria-hidden="true"></div>
+      <p class="annotation">WRIGHT FLIGHT / FLIGHT CONSOLE<br><br>Use the climb and descend buttons to choose your starting point</p>
+      <button class="sound-toggle" id="settings" type="button" aria-expanded="false" aria-controls="sound-panel">⚙ SETTINGS</button>
+      <div class="sound-panel" id="sound-panel" hidden>
+        <label for="volume">VOLUME <output id="volume-value">35%</output></label>
+        <input id="volume" type="range" min="0" max="100" value="35">
+        <button id="sound-toggle" type="button" aria-pressed="false">TURN SOUND ON</button>
+        <p id="sound-message">Sound is off</p>
+      </div>
+      <div class="year-cluster">
+        <div class="year-label">FLIGHT THROUGH TIME<br>THE FLIGHT PATH</div>
+        <output class="year" id="year" data-projection="PERSONAL" aria-live="polite">1903</output>
+        <p class="phrase" id="phrase">From a bicycle to an airplane.</p>
+      </div>
+      <div class="console-footer">
+        <div class="wish">FLIGHT STATUS<b id="direction">Climbing</b></div>
+        <div class="flight-actions">
+          <button class="flight-button" id="start">BEGIN FLIGHT</button>
+        </div>
+        <div class="height">
+          <output id="height" aria-live="polite">Current altitude: 123 m</output>
+          <input id="altitude" type="hidden" value="1">
+          <div class="alt-controls">
+            <button type="button" id="up">▲ CLIMB</button>
+            <button type="button" id="down">▼ DESCEND</button>
+          </div>
+          <small>Choose an altitude to explore a different time and perspective.</small>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="timer" id="timer" aria-label="Time selector">
+    <small>SELECT TIME</small>
+    <div class="timer-display"><span id="miniYear">19</span><b>:</b><strong id="miniEnd">03</strong></div>
+    <div class="dial" id="dial" style="--progress:.2"><p id="dialText">01</p></div>
+    <button onclick="toggleTimer()">CANCEL</button>
+    <button onclick="toggleTimer()">OK</button>
+  </aside>
+
+  <div class="flight-status" id="status" role="dialog" aria-modal="true">
+    <div class="status-card">
+      <div class="eyebrow">takeoff confirmed</div>
+      <h2 id="statusYear">1903</h2>
+      <p id="statusText">Your flight is ready.</p>
+      <button class="sim-button" id="sim-open" type="button" hidden>ENTER GAME · PILOT 1903 FLYER</button>
+      <button id="close">Return to console</button>
+    </div>
+  </div>
+
+  <!-- 3D WebGL 1903 Wright Flyer Cockpit Simulator -->
+  <div class="sim-overlay" id="sim-overlay" role="dialog" aria-modal="true" aria-label="1903 Wright Flyer 3D Flight Simulator" hidden>
+    <div id="sim-stage"></div>
+
+    <div class="sim-top">
+      <div class="sim-status-pill" id="sim-pill">APPROACH · 0/3 ISSUES SOLVED</div>
+      <button type="button" class="sim-exit" id="sim-exit">EXIT COCKPIT</button>
+    </div>
+
+    <div class="sim-feed" id="sim-feed" aria-live="polite"></div>
+
+    <div class="sim-corner-hud">
+      <div class="hud-chip" id="chip-alt"><span>HEIGHT</span><strong id="hud-alt">123 m</strong></div>
+      <div class="hud-chip" id="chip-spd"><span>SPEED</span><strong id="hud-spd">34 km/h</strong></div>
+      <div class="hud-chip" id="chip-att"><span>NOSE / TILT</span><strong id="hud-att">0° / 0°</strong></div>
+    </div>
+
+    <div class="sim-controls">
+      <div class="sim-pad">
+        <button type="button" class="sim-btn" id="btn-pitch-up">▲ LIFT NOSE (W)</button>
+        <button type="button" class="sim-btn" id="btn-pitch-down">▼ LOWER NOSE (S)</button>
+      </div>
+      <div class="sim-pad">
+        <button type="button" class="sim-btn" id="btn-roll-left">◀ TILT LEFT (A)</button>
+        <button type="button" class="sim-btn" id="btn-roll-right">TILT RIGHT ▶ (D)</button>
+      </div>
+      <div class="sim-pad">
+        <button type="button" class="sim-btn" id="btn-rudder">1. STABILIZE TAIL</button>
+        <button type="button" class="sim-btn" id="btn-oil">2. OIL ENGINE</button>
+        <button type="button" class="sim-btn" id="btn-chain">3. TIGHTEN CHAIN</button>
+      </div>
+    </div>
+
+    <div class="sim-debrief" id="sim-debrief" hidden>
+      <div class="eyebrow" id="debrief-eyebrow">Kitty Hawk Touchdown</div>
+      <h3 id="debrief-title">Safe Touchdown</h3>
+      <p id="debrief-text"></p>
+      <div class="sim-debrief-actions">
+        <button type="button" class="sim-btn" id="sim-retry">FLY APPROACH AGAIN</button>
+        <button type="button" class="sim-exit" id="sim-close-debrief">EXIT TO CONSOLE</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script>
+    const data=[
+      {year:'1903',height:'123 m',direction:'Climbing',phrase:'From a bicycle to an airplane.'},
+      {year:'1914',height:'1,200 m',direction:'Ascending',phrase:'From a test flight to a new technology.'},
+      {year:'1947',height:'8,000 m',direction:'Cruising',phrase:'From the edge of the sky to national borders.'},
+      {year:'1969',height:'12,000 m',direction:'Climbing higher',phrase:'From a single route to the entire world.'},
+      {year:'2026',height:'384,400 km',direction:'Beyond the atmosphere',phrase:'From Earth’s surface to humanity’s future.'}
+    ];
+    const slider=document.querySelector('#altitude');
+    const returnLayer=new URLSearchParams(window.location.search).get('layer');
+    if(returnLayer&&/^[1-5]$/.test(returnLayer))slider.value=returnLayer;
+    function render(){
+      const x=data[slider.value-1];
+      document.querySelector('#year').textContent=x.year;
+      document.querySelector('#miniYear').textContent=x.year.slice(0,2);
+      document.querySelector('#miniEnd').textContent=x.year.slice(2);
+      document.querySelector('#height').textContent=slider.value==='5'?`Distance from Earth: ${x.height}`:`Current altitude: ${x.height}`;
+      document.querySelector('#direction').textContent=x.direction;
+      document.querySelector('#phrase').textContent=x.phrase;
+      document.querySelector('#dialText').textContent=`0${slider.value}`.slice(-2);
+      document.querySelector('#dial').style.setProperty('--progress',slider.value/5);
+    }
+    const projections=['PERSONAL','INDUSTRY','NATION','HUMANITY','FUTURE'];
+    const backgrounds=['1903-v2.png','1914-color.png','1947-color.png','1969-v3.png','2026.png'];
+    const originalRender=render;
+    render=function(){
+      originalRender();
+      document.querySelector('#year').dataset.projection=projections[slider.value-1];
+      const backdrop=document.querySelector('.backdrop');
+      backdrop.style.backgroundImage=`url('${backgrounds[slider.value-1]}')`;
+      backdrop.classList.toggle('fit-frame',slider.value==='2'||slider.value==='4'||slider.value==='5');
+      document.querySelector('#up').disabled=+slider.value===5;
+      document.querySelector('#down').disabled=+slider.value===1;
+    };
+    render();
+
+    let moving=false;
+    async function changeAltitude(delta){
+      if(moving)return;
+      const next=+slider.value+delta;
+      if(next<1||next>5)return;
+      const bg=document.querySelector('.backdrop');
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches){slider.value=next;render();return}
+      moving=true;
+      const center=document.querySelector('.year-cluster');
+      const textMotion=center.animate([
+        {transform:'translateY(0)',filter:'blur(0px)',offset:0},
+        {transform:`translateY(${6*delta}px)`,filter:'blur(2px)',offset:.12},
+        {transform:`translateY(${-5*delta}px)`,filter:'blur(3px)',offset:.25},
+        {transform:`translateY(${9*delta}px)`,filter:'blur(4px)',offset:.4},
+        {transform:`translateY(${-8*delta}px)`,filter:'blur(4px)',offset:.51},
+        {transform:`translateY(${5*delta}px)`,filter:'blur(3px)',offset:.67},
+        {transform:`translateY(${-3*delta}px)`,filter:'blur(1px)',offset:.84},
+        {transform:'translateY(0)',filter:'blur(0px)',offset:1}
+      ],{duration:750,easing:'linear'});
+      const frame=(y,blur,offset)=>({transform:`scale(1.1) translateY(${y*delta}px)`,filter:`blur(${blur}px)`,offset});
+      try{
+        const out=bg.animate([frame(0,2,0),frame(14,9,.16),frame(-9,13,.32),frame(23,18,.5),frame(-15,14,.7),frame(27,22,1)],{duration:350,easing:'linear',fill:'forwards'});
+        await out.finished;
+        slider.value=next;
+        render();
+        const isCockpit=slider.value==='2'||slider.value==='4'||slider.value==='5';
+        const incoming=bg.animate([frame(-25,22,0),frame(13,17,.18),frame(-18,15,.36),frame(9,10,.57),frame(-6,7,.77),{transform:'scale(1)',filter:isCockpit?'blur(.5px)':'blur(2px)',offset:1}],{duration:400,easing:'ease-out',fill:'forwards'});
+        out.cancel();
+        await incoming.finished;
+      }finally{
+        bg.getAnimations().forEach(a=>a.cancel());
+        textMotion.cancel();
+        moving=false;
+      }
+    }
+    document.querySelector('#up').addEventListener('click',()=>changeAltitude(1));
+    document.querySelector('#down').addEventListener('click',()=>changeAltitude(-1));
+
+    const soundButton=document.querySelector('#sound-toggle'),settingsButton=document.querySelector('#settings'),soundPanel=document.querySelector('#sound-panel'),volumeControl=document.querySelector('#volume'),volumeValue=document.querySelector('#volume-value'),soundMessage=document.querySelector('#sound-message');
+    settingsButton.addEventListener('click',()=>{soundPanel.hidden=!soundPanel.hidden;settingsButton.setAttribute('aria-expanded',String(!soundPanel.hidden))});
+    let desiredVolume=.35;
+    const tracks=[1,2,3,4,5].map(n=>{const a=new Audio(`sound-${n}.mp3`);a.loop=true;a.preload='metadata';a.volume=0;return a});
+    let soundOn=false;
+    let soundGeneration=0;
+    let currentTrack=null;
+    const fadeIds=new WeakMap();
+    function fadeTrack(track,target,duration=800){
+      const id=(fadeIds.get(track)||0)+1;
+      fadeIds.set(track,id);
+      const start=track.volume,begin=performance.now();
+      function tick(now){
+        if(fadeIds.get(track)!==id)return;
+        const progress=Math.min((now-begin)/duration,1);
+        track.volume=Math.max(0,Math.min(1,start+(target-start)*progress));
+        if(progress<1)requestAnimationFrame(tick);
+        else if(target===0&&(!soundOn||track!==currentTrack))track.pause();
+      }
+      requestAnimationFrame(tick);
+    }
+    async function switchSound(){
+      const generation=++soundGeneration;
+      const next=soundOn?tracks[+slider.value-1]:null;
+      if(next===currentTrack)return;
+      if(currentTrack){fadeTrack(currentTrack,0);currentTrack=null}
+      if(!next)return;
+      fadeIds.set(next,(fadeIds.get(next)||0)+1);
+      next.volume=0;
+      try{
+        await next.play();
+        if(generation!==soundGeneration||!soundOn){next.pause();return}
+        currentTrack=next;
+        fadeTrack(next,desiredVolume);
+      }catch(error){
+        soundOn=false;
+        soundButton.textContent='TURN SOUND ON';
+        soundButton.setAttribute('aria-pressed','false');
+        soundMessage.textContent='Audio unavailable';
+      }
+    }
+    soundButton.addEventListener('click',()=>{
+      soundOn=!soundOn;
+      soundButton.textContent=soundOn?'TURN SOUND OFF':'TURN SOUND ON';
+      soundButton.setAttribute('aria-pressed',String(soundOn));
+      soundMessage.textContent=soundOn?'Sound is on':'Sound is off';
+      switchSound();
+    });
+    volumeControl.addEventListener('input',()=>{
+      desiredVolume=+volumeControl.value/100;
+      volumeValue.value=`${volumeControl.value}%`;
+      if(currentTrack){
+        fadeIds.set(currentTrack,(fadeIds.get(currentTrack)||0)+1);
+        currentTrack.volume=desiredVolume;
+      }
+    });
+    const renderVisual=render;
+    render=function(){renderVisual();if(soundOn)switchSound()};
+
+    function toggleTimer(){document.querySelector('#timer').classList.toggle('open')}
+    document.querySelector('#year').addEventListener('click',toggleTimer);
+    document.querySelector('#start').addEventListener('click',()=>{
+      if(slider.value==='1'){window.location.assign('personal-layer.html');return}
+      if(slider.value==='3'){window.location.assign('nation-layer.html');return}
+      const x=data[slider.value-1];
+      const gameButton=document.querySelector('#sim-open');
+      gameButton.hidden=slider.value!=='2';
+      document.querySelector('#statusYear').textContent=x.year;
+      document.querySelector('#statusText').textContent=`Your destination is set: ${x.year}, ${x.height}.`;
+      document.querySelector('#status').classList.add('show');
+      (gameButton.hidden?document.querySelector('#close'):gameButton).focus();
+    });
+    document.querySelector('#close').addEventListener('click',()=>document.querySelector('#status').classList.remove('show'));
+
+    /* --- 3D WebGL 1903 Wright Flyer Cockpit Simulator --- */
+    const simOverlay=document.querySelector('#sim-overlay');
+    const simStage=document.querySelector('#sim-stage');
+    const simFeed=document.querySelector('#sim-feed');
+    const simPill=document.querySelector('#sim-pill');
+    const debrief=document.querySelector('#sim-debrief');
+    const btnRudder=document.querySelector('#btn-rudder');
+    const btnOil=document.querySelector('#btn-oil');
+    const btnChain=document.querySelector('#btn-chain');
+
+    function playTone(freq,dur=.15,type='triangle'){
+      if(!soundOn)return;
+      try{
+        const ac=new (window.AudioContext||window.webkitAudioContext)();
+        const osc=ac.createOscillator(),g=ac.createGain();
+        osc.type=type;
+        osc.frequency.setValueAtTime(freq,ac.currentTime);
+        g.gain.setValueAtTime(.08*desiredVolume,ac.currentTime);
+        g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);
+        osc.connect(g).connect(ac.destination);
+        osc.start();osc.stop(ac.currentTime+dur);
+        osc.onended=()=>ac.close();
+      }catch(e){}
+    }
+
+    let renderer,scene,camera,planeGroup,canardGroup,terrainMesh,oceanMesh,dialNeedles=[],statusLamps=[];
+    let sim=null,rafId=null,lastTick=0,threeReady=false;
+
+    function makeSandTexture(){
+      const c=document.createElement('canvas');c.width=512;c.height=512;
+      const g=c.getContext('2d');
+      g.fillStyle='#c9b38c';g.fillRect(0,0,512,512);
+      for(let i=0;i<9000;i++){
+        const x=Math.random()*512,y=Math.random()*512,a=Math.random()*0.16;
+        g.fillStyle=Math.random()>.5?`rgba(248,236,210,${a})`:`rgba(96,76,50,${a})`;
+        g.fillRect(x,y,2+Math.random()*6,1+Math.random()*2);
+      }
+      const tex=new THREE.CanvasTexture(c);
+      tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(26,26);
+      return tex;
+    }
+
+    function makeGaugeTexture(title,minVal,maxVal,steps,zones){
+      const c=document.createElement('canvas');c.width=256;c.height=256;
+      const g=c.getContext('2d');
+      g.fillStyle='#0d1114';g.beginPath();g.arc(128,128,124,0,Math.PI*2);g.fill();
+      g.strokeStyle='#2c343b';g.lineWidth=4;g.stroke();
+
+      if(zones){
+        for(const [zStart,zEnd,color] of zones){
+          const a1=Math.PI*0.75+Math.PI*1.5*zStart;
+          const a2=Math.PI*0.75+Math.PI*1.5*zEnd;
+          g.strokeStyle=color;g.lineWidth=10;
+          g.beginPath();g.arc(128,128,96,a1,a2);g.stroke();
+        }
+      }
+
+      const totalTicks=steps*4;
+      for(let i=0;i<=totalTicks;i++){
+        const frac=i/totalTicks;
+        const a=Math.PI*0.75+Math.PI*1.5*frac;
+        const isMajor=i%4===0;
+        g.strokeStyle=isMajor?'#eef2f5':'#7d8790';
+        g.lineWidth=isMajor?3:1.5;
+        const rIn=isMajor?80:90,rOut=106;
+        g.beginPath();
+        g.moveTo(128+Math.cos(a)*rIn,128+Math.sin(a)*rIn);
+        g.lineTo(128+Math.cos(a)*rOut,128+Math.sin(a)*rOut);
+        g.stroke();
+        if(isMajor){
+          const val=Math.round(minVal+(maxVal-minVal)*frac);
+          g.fillStyle='#dce2e6';g.font='bold 18px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';
+          g.fillText(String(val),128+Math.cos(a)*62,128+Math.sin(a)*62);
+        }
+      }
+      g.fillStyle='#9aa6af';g.font='bold 17px Inter,sans-serif';g.textAlign='center';
+      g.fillText(title,128,178);
+
+      const glare=g.createLinearGradient(30,20,200,220);
+      glare.addColorStop(0,'rgba(255,255,255,0.16)');glare.addColorStop(0.45,'rgba(255,255,255,0.02)');glare.addColorStop(1,'transparent');
+      g.fillStyle=glare;g.beginPath();g.arc(128,128,118,0,Math.PI*2);g.fill();
+      return new THREE.CanvasTexture(c);
+    }
+
+    function makeHorizonTexture(){
+      const c=document.createElement('canvas');c.width=256;c.height=256;
+      const g=c.getContext('2d');
+      g.fillStyle='#2b4c63';g.fillRect(0,0,256,128);
+      g.fillStyle='#5c4934';g.fillRect(0,128,256,128);
+      g.strokeStyle='#e8ecee';g.lineWidth=3.5;
+      g.beginPath();g.moveTo(16,128);g.lineTo(240,128);g.stroke();
+      for(const off of [-44,-22,22,44]){
+        g.lineWidth=2;
+        g.beginPath();g.moveTo(90,128+off);g.lineTo(166,128+off);g.stroke();
+      }
+      g.strokeStyle='#dce2e6';g.lineWidth=2.5;
+      for(const deg of [-45,-30,-15,0,15,30,45]){
+        const a=-Math.PI/2+deg*Math.PI/180;
+        g.beginPath();
+        g.moveTo(128+Math.cos(a)*98,128+Math.sin(a)*98);
+        g.lineTo(128+Math.cos(a)*114,128+Math.sin(a)*114);
+        g.stroke();
+      }
+      return new THREE.CanvasTexture(c);
+    }
+
+    function makeTreeSpriteTexture(){
+      const c=document.createElement('canvas');c.width=128;c.height=128;
+      const g=c.getContext('2d');
+      g.fillStyle='#3b4a36';
+      for(let i=0;i<9;i++){
+        g.beginPath();
+        g.arc(64+(Math.random()-.5)*28,58+(Math.random()-.5)*30,18+Math.random()*14,0,Math.PI*2);
+        g.fill();
+      }
+      g.fillStyle='#2a3526';
+      g.fillRect(58,86,12,34);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function initThree(){
+      if(threeReady||!window.THREE)return;
+      threeReady=true;
+      renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+      renderer.setSize(window.innerWidth,window.innerHeight);
+      renderer.toneMapping=THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure=1.08;
+      simStage.replaceChildren(renderer.domElement);
+
+      scene=new THREE.Scene();
+      scene.background=new THREE.Color(0x9ab7c7);
+      scene.fog=new THREE.FogExp2(0xcdd6d8,0.0021);
+
+      camera=new THREE.PerspectiveCamera(66,window.innerWidth/window.innerHeight,0.05,1600);
+
+      /* Sky hemisphere & warm coastal sun */
+      scene.add(new THREE.HemisphereLight(0xdcebf5,0x7d6c53,1.0));
+      const sun=new THREE.DirectionalLight(0xffe6c4,1.6);
+      sun.position.set(160,130,-350);
+      scene.add(sun);
+
+      /* Organic coastal sand dunes terrain */
+      const terrainGeo=new THREE.PlaneGeometry(1600,1600,120,120);
+      terrainGeo.rotateX(-Math.PI/2);
+      const pos=terrainGeo.attributes.position;
+      for(let i=0;i<pos.count;i++){
+        const x=pos.getX(i),z=pos.getZ(i);
+        const stripMask=Math.min(1,Math.abs(x)/28);
+        const dune=Math.sin(x*0.028)*Math.cos(z*0.022)*5.2+Math.sin(x*0.07+z*0.05)*1.5;
+        const slope=x>70?-(x-70)*0.08:0;
+        pos.setY(i,Math.max(-2.5,dune*stripMask+slope));
+      }
+      terrainGeo.computeVertexNormals();
+      terrainMesh=new THREE.Mesh(
+        terrainGeo,
+        new THREE.MeshStandardMaterial({map:makeSandTexture(),roughness:0.94,metalness:0.02})
+      );
+      scene.add(terrainMesh);
+
+      /* Ocean shoreline on the right */
+      const oceanGeo=new THREE.PlaneGeometry(1600,1600);
+      oceanGeo.rotateX(-Math.PI/2);
+      oceanMesh=new THREE.Mesh(
+        oceanGeo,
+        new THREE.MeshStandardMaterial({color:0x42616e,roughness:0.25,metalness:0.42})
+      );
+      oceanMesh.position.set(430,-1.1,0);
+      scene.add(oceanMesh);
+
+      /* Scattered organic coastal scrub trees */
+      const treeMat=new THREE.SpriteMaterial({map:makeTreeSpriteTexture(),transparent:true,fog:true});
+      for(let i=0;i<140;i++){
+        const tx=(Math.random()-.5)*460;
+        if(Math.abs(tx)<22)continue;
+        const tz=-40-Math.random()*680;
+        const sp=new THREE.Sprite(treeMat);
+        const s=5+Math.random()*5;
+        sp.scale.set(s,s,1);
+        sp.position.set(tx,s*0.42,tz);
+        scene.add(sp);
+      }
+
+      /* Curved, detailed cockpit canopy & console matching the screenshot */
+      planeGroup=new THREE.Group();
+      scene.add(planeGroup);
+
+      const metalMat=new THREE.MeshStandardMaterial({color:0x24292e,roughness:0.42,metalness:0.75});
+      const coamingMat=new THREE.MeshStandardMaterial({color:0x15181c,roughness:0.82,metalness:0.18});
+      const bezelMat=new THREE.MeshStandardMaterial({color:0x363d44,roughness:0.32,metalness:0.82});
+      const rivetMat=new THREE.MeshStandardMaterial({color:0x636c73,roughness:0.35,metalness:0.88});
+
+      /* Main outer curved canopy arch + rivets */
+      const outerArch=new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.72,-0.38,-0.15),
+        new THREE.Vector3(-0.56,0.24,-0.32),
+        new THREE.Vector3(-0.28,0.47,-0.38),
+        new THREE.Vector3(0,0.52,-0.40),
+        new THREE.Vector3(0.28,0.47,-0.38),
+        new THREE.Vector3(0.56,0.24,-0.32),
+        new THREE.Vector3(0.72,-0.38,-0.15)
+      ]);
+      planeGroup.add(new THREE.Mesh(new THREE.TubeGeometry(outerArch,48,0.026,12,false),metalMat));
+      for(let t=0.05;t<=0.95;t+=0.05){
+        const pt=outerArch.getPoint(t);
+        const riv=new THREE.Mesh(new THREE.SphereGeometry(0.0045,8,6),rivetMat);
+        riv.position.set(pt.x,pt.y,pt.z+0.024);
+        planeGroup.add(riv);
+      }
+
+      /* Inner forward windscreen arch */
+      const innerArch=new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.34,-0.18,-0.78),
+        new THREE.Vector3(-0.26,0.16,-0.80),
+        new THREE.Vector3(0,0.26,-0.82),
+        new THREE.Vector3(0.26,0.16,-0.80),
+        new THREE.Vector3(0.34,-0.18,-0.78)
+      ]);
+      planeGroup.add(new THREE.Mesh(new THREE.TubeGeometry(innerArch,36,0.018,10,false),metalMat));
+
+      /* Curved side canopy braces */
+      for(const side of [-1,1]){
+        const brace=new THREE.CatmullRomCurve3([
+          new THREE.Vector3(side*0.48,0.28,-0.34),
+          new THREE.Vector3(side*0.36,0.22,-0.57),
+          new THREE.Vector3(side*0.26,0.16,-0.80)
+        ]);
+        planeGroup.add(new THREE.Mesh(new THREE.TubeGeometry(brace,16,0.015,8,false),metalMat));
+      }
+
+      /* Curved padded cockpit coaming & fully opaque cockpit tub/console */
+      const coamingCurve=new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.72,-0.22,-0.28),
+        new THREE.Vector3(-0.34,-0.07,-0.51),
+        new THREE.Vector3(0,-0.04,-0.54),
+        new THREE.Vector3(0.34,-0.07,-0.51),
+        new THREE.Vector3(0.72,-0.22,-0.28)
+      ]);
+      planeGroup.add(new THREE.Mesh(new THREE.TubeGeometry(coamingCurve,36,0.032,12,false),coamingMat));
+
+      const solidPanelMat=new THREE.MeshStandardMaterial({color:0x14171b,roughness:0.88,metalness:0.15,side:THREE.DoubleSide});
+      /* Wide solid front bulkhead so nothing behind the console is transparent */
+      const dash=new THREE.Mesh(new THREE.PlaneGeometry(1.65,0.95),solidPanelMat);
+      dash.position.set(0,-0.50,-0.565);
+      planeGroup.add(dash);
+      /* Left & right solid cockpit side walls + floor enclosing the pilot tub */
+      for(const side of [-1,1]){
+        const sideWall=new THREE.Mesh(new THREE.PlaneGeometry(0.95,0.75),solidPanelMat);
+        sideWall.rotation.y=side*Math.PI/2;
+        sideWall.position.set(side*0.72,-0.45,-0.15);
+        planeGroup.add(sideWall);
+      }
+      const floorMesh=new THREE.Mesh(new THREE.PlaneGeometry(1.65,0.95),solidPanelMat);
+      floorMesh.rotation.x=-Math.PI/2;
+      floorMesh.position.set(0,-0.62,-0.15);
+      planeGroup.add(floorMesh);
+
+      /* Side throttle & control grips flanking the console */
+      window._simGrips=[];
+      for(const side of [-1,1]){
+        const gripPivot=new THREE.Group();
+        gripPivot.position.set(side*0.28,-0.24,-0.48);
+        const gripArm=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.14,10),metalMat);
+        gripArm.rotation.z=side*0.45;
+        gripArm.position.set(0,0.03,0);
+        gripPivot.add(gripArm);
+        const gripHandle=new THREE.Mesh(new THREE.CylinderGeometry(0.019,0.019,0.065,12),coamingMat);
+        gripHandle.rotation.z=Math.PI/2;
+        gripHandle.position.set(side*0.03,0.06,0.02);
+        gripPivot.add(gripHandle);
+        planeGroup.add(gripPivot);
+        window._simGrips.push(gripPivot);
+      }
+
+      /* 6 Detailed Analog Dials with Tapered Single-Sided Needles & Center Caps */
+      dialNeedles=[];
+      window._altFastNeedle=null;
+      const gaugeConfigs=[
+        [-0.14,-0.15,-0.53,0.043,'KM/H',0,50,5,[[0,0.38,'#c94134'],[0.4,0.82,'#46a868'],[0.82,1,'#d49b3b']]],
+        [0.0,-0.15,-0.54,0.045,'HORIZON',0,0,0,null],
+        [0.14,-0.15,-0.53,0.043,'HEIGHT',0,120,6,[[0,0.18,'#d49b3b'],[0.18,1,'#46a868']]],
+        [-0.12,-0.25,-0.52,0.038,'RPM',0,12,6,[[0.4,0.85,'#46a868'],[0.85,1,'#c94134']]],
+        [0.0,-0.25,-0.53,0.038,'SINK',-6,6,6,[[0,0.25,'#c94134'],[0.25,0.75,'#46a868'],[0.75,1,'#d49b3b']]],
+        [0.12,-0.25,-0.52,0.038,'TILT',-20,20,4,[[0.35,0.65,'#46a868']]]
+      ];
+      for(const [dx,dy,dz,rad,title,mn,mx,steps,zones] of gaugeConfigs){
+        const bezel=new THREE.Mesh(new THREE.TorusGeometry(rad,0.0055,10,28),bezelMat);
+        bezel.position.set(dx,dy,dz);
+        planeGroup.add(bezel);
+        const tex=title==='HORIZON'?makeHorizonTexture():makeGaugeTexture(title,mn,mx,steps,zones);
+        const face=new THREE.Mesh(new THREE.CircleGeometry(rad*0.96,28),new THREE.MeshBasicMaterial({map:tex}));
+        face.position.set(dx,dy,dz-0.001);
+        planeGroup.add(face);
+
+        if(title==='HORIZON'){
+          const bar=new THREE.Mesh(new THREE.PlaneGeometry(rad*1.3,0.003),new THREE.MeshBasicMaterial({color:0xffe066}));
+          bar.position.set(dx,dy,dz+0.002);
+          planeGroup.add(bar);
+          dialNeedles.push(face);
+        }else{
+          const nGeo=new THREE.PlaneGeometry(0.0045,rad*0.76);
+          nGeo.translate(0,rad*0.32,0);
+          const needle=new THREE.Mesh(nGeo,new THREE.MeshBasicMaterial({color:0xff7d5c}));
+          needle.position.set(dx,dy,dz+0.002);
+          planeGroup.add(needle);
+          const cap=new THREE.Mesh(new THREE.CircleGeometry(0.0055,12),bezelMat);
+          cap.position.set(dx,dy,dz+0.003);
+          planeGroup.add(cap);
+          dialNeedles.push(needle);
+
+          if(title==='HEIGHT'){
+            const fGeo=new THREE.PlaneGeometry(0.0025,rad*0.86);
+            fGeo.translate(0,rad*0.36,0);
+            const fNeedle=new THREE.Mesh(fGeo,new THREE.MeshBasicMaterial({color:0xf4f2ec}));
+            fNeedle.position.set(dx,dy,dz+0.0025);
+            planeGroup.add(fNeedle);
+            window._altFastNeedle=fNeedle;
+          }
+        }
+      }
+
+      /* 3 Live Warning Lamps + Toggle Switches on Console */
+      statusLamps=[];
+      for(let i=0;i<3;i++){
+        const lx=-0.06+i*0.06;
+        const lampMat=new THREE.MeshBasicMaterial({color:0x2b3630});
+        const lamp=new THREE.Mesh(new THREE.SphereGeometry(0.007,10,8),lampMat);
+        lamp.position.set(lx,-0.185,-0.535);
+        planeGroup.add(lamp);
+        statusLamps.push(lampMat);
+
+        const sw=new THREE.Mesh(new THREE.CylinderGeometry(0.0025,0.0025,0.018,6),rivetMat);
+        sw.rotation.x=0.6;
+        sw.position.set(lx,-0.295,-0.50);
+        planeGroup.add(sw);
+      }
+
+      /* Center glowing glass attitude ring (like the screenshot's reflector sight) */
+      const sightGlass=new THREE.Mesh(
+        new THREE.TorusGeometry(0.055,0.003,10,32),
+        new THREE.MeshBasicMaterial({color:0xff9c7a,transparent:true,opacity:0.75})
+      );
+      sightGlass.position.set(0,-0.01,-0.62);
+      planeGroup.add(sightGlass);
+
+      const sightCross=new THREE.Mesh(
+        new THREE.RingGeometry(0.012,0.016,20),
+        new THREE.MeshBasicMaterial({color:0xff9c7a,transparent:true,opacity:0.65,side:THREE.DoubleSide})
+      );
+      sightCross.position.set(0,-0.01,-0.62);
+      planeGroup.add(sightCross);
+
+      /* Nose cowling positioned forward outside the windscreen */
+      canardGroup=new THREE.Group();
+      canardGroup.position.set(0,-0.17,-1.24);
+      const noseCurve=new THREE.Mesh(new THREE.SphereGeometry(0.22,24,16,0,Math.PI*2,0,Math.PI*0.45),metalMat);
+      noseCurve.scale.set(1.05,0.36,1.25);
+      canardGroup.add(noseCurve);
+      planeGroup.add(canardGroup);
+
+      camera.position.set(0,0.04,0.05);
+      planeGroup.add(camera);
+    }
+
+    function pushLog(tag,text,kind=''){
+      const item=document.createElement('div');
+      item.className=`sim-log ${kind}`;
+      const small=document.createElement('small');small.textContent=tag;
+      const msg=document.createElement('div');msg.textContent=text;
+      item.append(small,msg);
+      simFeed.append(item);
+      while(simFeed.children.length>3)simFeed.firstElementChild.remove();
+    }
+
+    const inputState={up:false,down:false,left:false,right:false};
+
+    function initSim(){
+      initThree();
+      inputState.up=inputState.down=inputState.left=inputState.right=false;
+      sim={
+        alt:123,z:0,speed:34,pitch:0,roll:0,
+        targetPitch:0,targetRoll:0,pitchVel:0,rollVel:0,
+        canardAngle:0,camPitchLag:0,camRollLag:0,
+        rudderLinked:false,oiled:false,chained:false,
+        issue1:'pending',issue2:'pending',issue3:'pending',
+        solved:0,ended:false,time:0
+      };
+      simFeed.replaceChildren();
+      pushLog('Approach','Keep the plane level to land.');
+      btnRudder.classList.remove('active','needed');
+      btnOil.classList.remove('active','needed');
+      btnChain.classList.remove('active','needed');
+      debrief.hidden=true;
+      simPill.className='sim-status-pill';
+      simPill.textContent='LANDING APPROACH · 0/3 PROBLEMS FIXED';
+      updateHud();
+    }
+
+    function updateHud(){
+      document.querySelector('#hud-alt').textContent=`${Math.max(0,Math.round(sim.alt))} m`;
+      document.querySelector('#hud-spd').textContent=`${Math.round(sim.speed)} km/h`;
+      const noseHint=sim.pitch>6?'▼ PRESS S':sim.pitch<-5?'▲ PRESS W':'OK';
+      const tiltHint=sim.roll>6?'◀ PRESS A':sim.roll<-6?'PRESS D ▶':'OK';
+      const attEl=document.querySelector('#hud-att');
+      attEl.textContent=`NOSE ${noseHint} · TILT ${tiltHint}`;
+      document.querySelector('#chip-spd').className='hud-chip'+(sim.speed<22||sim.speed>46?' warn':'');
+      document.querySelector('#chip-att').className='hud-chip'+(noseHint!=='OK'||tiltHint!=='OK'?' warn':'');
+      document.querySelector('#btn-pitch-down').classList.toggle('needed',sim.issue3==='active'&&sim.pitch>5);
+      document.querySelector('#btn-roll-left').classList.toggle('needed',sim.issue1==='active'&&sim.roll>5);
+    }
+
+    function solveCheck(){
+      if(sim.ended)return;
+      if(sim.issue1==='active'&&sim.rudderLinked&&Math.abs(sim.roll)<=6){
+        sim.issue1='solved';sim.solved++;
+        sim.targetRoll=0;
+        btnRudder.classList.remove('needed');
+        document.querySelector('#btn-roll-left').classList.remove('needed');
+        playTone(620,.18);
+        pushLog('Fixed!','Plane is flat. Let go of A.','resolved');
+      }
+      if(sim.issue2==='active'&&sim.oiled&&sim.chained){
+        sim.issue2='solved';sim.solved++;
+        sim.speed=Math.max(sim.speed,33);
+        btnOil.classList.remove('needed');btnChain.classList.remove('needed');
+        playTone(680,.18);
+        pushLog('Fixed!','Speed is back to normal.','resolved');
+      }
+      if(sim.issue3==='active'&&sim.pitch>=-5&&sim.pitch<=5){
+        sim.issue3='solved';sim.solved++;
+        sim.targetPitch=0;
+        document.querySelector('#btn-pitch-down').classList.remove('needed');
+        playTone(740,.2);
+        pushLog('Fixed!','Nose is level. Let go of S.','resolved');
+      }
+      simPill.textContent=`LANDING APPROACH · ${sim.solved}/3 PROBLEMS FIXED`;
+      simPill.className=(sim.issue1==='active'||sim.issue2==='active'||sim.issue3==='active')?'sim-status-pill alert':'sim-status-pill';
+    }
+
+    function finishLanding(){
+      sim.ended=true;sim.alt=0;
+      const pitchOk=sim.pitch>=-6&&sim.pitch<=7;
+      const rollOk=Math.abs(sim.roll)<=7;
+      const speedOk=sim.speed>=22&&sim.speed<=46;
+      debrief.hidden=false;
+      if(sim.solved===3&&pitchOk&&rollOk&&speedOk){
+        simPill.className='sim-status-pill ok';simPill.textContent='LANDED SAFELY';
+        document.querySelector('#debrief-eyebrow').textContent='Kitty Hawk · December 17, 1903';
+        document.querySelector('#debrief-title').textContent='Safe Touchdown!';
+        document.querySelector('#debrief-text').textContent=`You fixed all 3 problems and landed smoothly at ${Math.round(sim.speed)} km/h.`;
+        playTone(523,.14);setTimeout(()=>playTone(659,.14),120);setTimeout(()=>playTone(784,.28),240);
+      }else{
+        simPill.className='sim-status-pill alert';simPill.textContent='CRASH LANDING';
+        document.querySelector('#debrief-eyebrow').textContent='Try Again';
+        document.querySelector('#debrief-title').textContent='Rough Landing';
+        let reason=[];
+        if(sim.solved!==3)reason.push(`only ${sim.solved}/3 problems were fixed`);
+        if(!rollOk)reason.push(`the wing tilted too far (${Math.round(sim.roll)}°)`);
+        if(!pitchOk)reason.push(`the nose was pointed too high or low (${Math.round(sim.pitch)}°)`);
+        if(!speedOk)reason.push(`speed was unsafe (${Math.round(sim.speed)} km/h)`);
+        document.querySelector('#debrief-text').textContent=`You landed too hard because ${reason.join(', ')}.`;
+        playTone(180,.35,'sawtooth');
+      }
+      updateHud();
+    }
+
+    function stepSim(now){
+      if(simOverlay.hidden){rafId=null;return}
+      const dt=Math.min((now-lastTick)/1000,.05);
+      lastTick=now;
+      if(!sim.ended){
+        sim.time+=dt;
+        const pitchInput=(inputState.up?1:0)-(inputState.down?1:0);
+        const rollInput=(inputState.right?1:0)-(inputState.left?1:0);
+        sim.targetPitch=Math.max(-14,Math.min(15,sim.targetPitch+pitchInput*11*dt));
+        sim.targetRoll=Math.max(-20,Math.min(20,sim.targetRoll+rollInput*15*dt));
+
+        /* Gentle self-leveling stability when pilot is not actively steering */
+        if(pitchInput===0&&sim.issue3!=='active')sim.targetPitch+=(0-sim.targetPitch)*dt*1.2;
+        if(rollInput===0&&sim.issue1!=='active')sim.targetRoll+=(0-sim.targetRoll)*dt*1.4;
+
+        const pitchAccel=(sim.targetPitch-sim.pitch)*14-sim.pitchVel*6.4;
+        sim.pitchVel+=pitchAccel*dt;
+        sim.pitch+=sim.pitchVel*dt;
+
+        const rollAccel=(sim.targetRoll-sim.roll)*16-sim.rollVel*6.8;
+        sim.rollVel+=rollAccel*dt;
+        sim.roll+=sim.rollVel*dt;
+
+        const desiredCanard=sim.pitch*0.008+pitchInput*0.04;
+        sim.canardAngle+=(desiredCanard-sim.canardAngle)*Math.min(1,dt*10);
+
+        const sinkRate=2.9+Math.max(0,-sim.pitch*.25)+(sim.issue2==='active'?0.8:0);
+        sim.alt-=sinkRate*dt;
+        sim.z-=sim.speed*0.42*dt;
+        sim.speed+=(34-sim.pitch*0.9-sim.speed)*dt*.45;
+        if(sim.issue2==='active')sim.speed-=2.4*dt;
+        sim.speed=Math.max(16,Math.min(50,sim.speed));
+
+        if(sim.alt<=100&&sim.issue1==='pending'){
+          sim.issue1='active';sim.targetRoll=13;btnRudder.classList.add('needed');
+          pushLog('Problem 1 · Side Wind','Click 1, then press A until TILT says OK.','issue');
+          playTone(330,.22,'sawtooth');
+        }
+        if(sim.alt<=68&&sim.issue2==='pending'){
+          sim.issue2='active';btnOil.classList.add('needed');btnChain.classList.add('needed');
+          pushLog('Problem 2 · Losing Speed','Click 2 and 3 to fix the engine.','issue');
+          playTone(300,.22,'sawtooth');
+        }
+        if(sim.alt<=36&&sim.issue3==='pending'){
+          sim.issue3='active';sim.targetPitch=12;
+          pushLog('Problem 3 · Nose Too High','Hold S until NOSE says OK.','issue');
+          playTone(280,.25,'sawtooth');
+        }
+        if(sim.issue1==='active'&&!sim.rudderLinked)sim.targetRoll=Math.min(20,sim.targetRoll+0.9*dt);
+        if(sim.issue3==='active'&&pitchInput===0)sim.targetPitch=Math.min(15,sim.targetPitch+0.35*dt);
+        solveCheck();
+        if(sim.alt<=0)finishLanding();
+        updateHud();
+      }
+      if(threeReady){
+        const swellY=sim.ended?0:Math.sin(sim.time*1.35)*0.09+Math.cos(sim.time*0.75)*0.05;
+        const vib=sim.ended?0:(sim.issue2==='active'?0.006:0.0008);
+        planeGroup.position.set(
+          Math.sin(sim.time*34)*vib,
+          Math.max(1.2,sim.alt*0.8+1.2)+swellY+Math.cos(sim.time*29)*vib,
+          sim.z
+        );
+        planeGroup.rotation.order='YXZ';
+        planeGroup.rotation.x=sim.pitch*Math.PI/180;
+        planeGroup.rotation.z=-sim.roll*Math.PI/180;
+        canardGroup.rotation.x=sim.canardAngle;
+
+        if(dialNeedles.length===6){
+          const flutter=sim.ended?0:Math.sin(sim.time*26)*(sim.issue2==='active'?0.09:0.015);
+          dialNeedles[0].rotation.z=Math.PI*0.75-(sim.speed/50)*Math.PI*1.5+flutter*0.5;
+          dialNeedles[1].rotation.z=-sim.roll*Math.PI/180;
+          dialNeedles[1].position.y=-0.15-Math.max(-0.02,Math.min(0.02,sim.pitch*0.0012));
+          dialNeedles[2].rotation.z=Math.PI*0.75-(sim.alt/120)*Math.PI*1.5;
+          if(window._altFastNeedle)window._altFastNeedle.rotation.z=-(sim.alt/10)*Math.PI*2;
+          const rpm=sim.issue2==='active'?4.2:9.4+(sim.speed-34)*0.1;
+          dialNeedles[3].rotation.z=Math.PI*0.75-(rpm/12)*Math.PI*1.5+flutter;
+          const sinkVal=Math.max(-6,Math.min(6,-2.9+sim.pitch*0.25));
+          dialNeedles[4].rotation.z=Math.PI*0.75-((sinkVal+6)/12)*Math.PI*1.5;
+          dialNeedles[5].rotation.z=Math.PI*0.75-((sim.roll+20)/40)*Math.PI*1.5;
+        }
+        if(window._simGrips&&window._simGrips.length===2){
+          for(const grip of window._simGrips){
+            grip.rotation.x=sim.pitch*0.018;
+            grip.rotation.z=-sim.roll*0.012;
+          }
+        }
+        if(statusLamps.length===3){
+          const states=[sim.issue1,sim.issue2,sim.issue3];
+          for(let i=0;i<3;i++){
+            statusLamps[i].color.setHex(states[i]==='active'?0xff4d3b:states[i]==='solved'?0x49d47d:0x2b3630);
+          }
+        }
+
+        sim.camPitchLag+=(sim.pitchVel*0.0009-sim.camPitchLag)*Math.min(1,dt*8);
+        sim.camRollLag+=(sim.rollVel*0.0007-sim.camRollLag)*Math.min(1,dt*8);
+        camera.rotation.x=-0.05-sim.camPitchLag;
+        camera.rotation.z=sim.camRollLag;
+
+        renderer.render(scene,camera);
+      }
+      rafId=requestAnimationFrame(stepSim);
+    }
+
+    function nudgePitch(delta){if(!sim||sim.ended)return;sim.targetPitch=Math.max(-15,Math.min(16,sim.targetPitch+delta));playTone(440,.06)}
+    function nudgeRoll(delta){if(!sim||sim.ended)return;sim.targetRoll=Math.max(-22,Math.min(22,sim.targetRoll+delta));playTone(480,.06)}
+
+    function bindHoldButton(selector,key,clickNudge){
+      const el=document.querySelector(selector);
+      el.addEventListener('pointerdown',e=>{e.preventDefault();inputState[key]=true;clickNudge()});
+      const release=()=>{inputState[key]=false};
+      el.addEventListener('pointerup',release);
+      el.addEventListener('pointerleave',release);
+      el.addEventListener('pointercancel',release);
+    }
+    bindHoldButton('#btn-pitch-up','up',()=>nudgePitch(1.2));
+    bindHoldButton('#btn-pitch-down','down',()=>nudgePitch(-1.2));
+    bindHoldButton('#btn-roll-left','left',()=>nudgeRoll(-1.5));
+    bindHoldButton('#btn-roll-right','right',()=>nudgeRoll(1.5));
+
+    btnRudder.addEventListener('click',()=>{if(!sim||sim.ended)return;sim.rudderLinked=true;btnRudder.classList.add('active');btnRudder.classList.remove('needed');playTone(540,.1);solveCheck()});
+    btnOil.addEventListener('click',()=>{if(!sim||sim.ended)return;sim.oiled=true;btnOil.classList.add('active');btnOil.classList.remove('needed');playTone(540,.1);solveCheck()});
+    btnChain.addEventListener('click',()=>{if(!sim||sim.ended)return;sim.chained=true;btnChain.classList.add('active');btnChain.classList.remove('needed');playTone(540,.1);solveCheck()});
+    document.querySelector('#sim-retry').addEventListener('click',initSim);
+
+    document.querySelector('#sim-open').addEventListener('click',()=>{
+      document.querySelector('#status').inert=true;
+      simOverlay.hidden=false;
+      document.querySelector('#sim-exit').focus();
+      initSim();
+      lastTick=performance.now();
+      if(!rafId)rafId=requestAnimationFrame(stepSim);
+    });
+    function closeSimulator(){
+      simOverlay.hidden=true;
+      document.querySelector('#status').inert=false;
+      document.querySelector('#sim-open').focus();
+    }
+    document.querySelector('#sim-exit').addEventListener('click',closeSimulator);
+    document.querySelector('#sim-close-debrief').addEventListener('click',closeSimulator);
+    window.addEventListener('resize',()=>{
+      if(!simOverlay.hidden&&threeReady){
+        camera.aspect=window.innerWidth/window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth,window.innerHeight);
+      }
+    });
+    document.addEventListener('keydown',e=>{
+      if(simOverlay.hidden)return;
+      if(e.key==='Escape'){closeSimulator();return}
+      if(e.key==='ArrowUp'||e.key==='w'||e.key==='W'){e.preventDefault();if(!e.repeat)nudgePitch(1);inputState.up=true}
+      else if(e.key==='ArrowDown'||e.key==='s'||e.key==='S'){e.preventDefault();if(!e.repeat)nudgePitch(-1);inputState.down=true}
+      else if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){e.preventDefault();if(!e.repeat)nudgeRoll(-1.2);inputState.left=true}
+      else if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){e.preventDefault();if(!e.repeat)nudgeRoll(1.2);inputState.right=true}
+      else if(e.key==='1')btnRudder.click();
+      else if(e.key==='2')btnOil.click();
+      else if(e.key==='3')btnChain.click();
+    });
+    document.addEventListener('keyup',e=>{
+      if(e.key==='ArrowUp'||e.key==='w'||e.key==='W')inputState.up=false;
+      else if(e.key==='ArrowDown'||e.key==='s'||e.key==='S')inputState.down=false;
+      else if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')inputState.left=false;
+      else if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')inputState.right=false;
+    });
+  </script>
+</body>
+</html>
